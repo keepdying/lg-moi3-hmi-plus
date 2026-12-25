@@ -322,6 +322,7 @@ Open **System settings → HMI+ → Navigation & maps** while parked. Choose **N
 
 - **Cluster map source** controls the map in the digital cockpit. Choose **Android Auto** here to enable the cluster adjustments below.
 - **Navigation tile source** controls the Home screen tile. It crops the map proportionally to fill the tile. You can keep the factory map in the cluster and show Android Auto on Home, or vice versa.
+- **Show AA/CarPlay Turn Notifications** (off by default) controls the cockpit's own turn arrow, street name and distance to the next maneuver for both phone platforms, regardless of map source. Set it before starting a route. It does not hide the phone's turn card or change built-in navigation. If the control is unavailable, factory behavior applies.
 
 ![Navigation & maps with Cluster map source and Navigation tile source](images/cluster-settings.png)
 

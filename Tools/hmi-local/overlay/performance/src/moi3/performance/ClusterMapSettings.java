@@ -28,12 +28,30 @@ final class ClusterMapSettings {
     private static byte[] loadedFile;
     private ClusterMapSettings(){}
 
+    private static final int TURN_NOTIFICATION=121;
+    private static boolean turnNotification,turnNotificationAvailable;
+
     // Keep the persisted aspect-ratio field/IDs compatible; it is no longer a UI option.
-    static int[] kinds(){int[] result=new int[COUNT+4];result[0]=MapSourceSettings.CLUSTER;result[1]=CarplayTrialSettings.KIND;result[2]=RESTART;result[3]=STATUS;int at=4;for(int i=0;i<COUNT;i++)if(BASE+i!=108)result[at++]=BASE+i;result[at]=RESET;return result;}
-    static boolean owns(int kind){return kind>=BASE&&kind<=RESET||kind==RESTART||kind==CarplayTrialSettings.KIND||MapSourceSettings.owns(kind);}
-    static boolean enabled(int kind){return kind==CarplayTrialSettings.KIND?CarplayTrialSettings.enabled():!owns(kind)||MapSourceSettings.owns(kind)||kind==STATUS||MapSourceSettings.selected(MapSourceSettings.CLUSTER)==1;}
-    static boolean isBoolean(int kind){return kind==100||kind==101||kind==108||kind==112||kind==114;}
+    static int[] kinds(){
+        int[] result=new int[COUNT+5];
+        int at=0;
+        result[at++]=MapSourceSettings.CLUSTER;
+        result[at++]=TURN_NOTIFICATION;
+        result[at++]=CarplayTrialSettings.KIND;
+        result[at++]=RESTART;
+        result[at++]=STATUS;
+        for(int i=0;i<COUNT;i++)if(BASE+i!=108)result[at++]=BASE+i;
+        result[at]=RESET;
+        return result;
+    }
+    static boolean owns(int kind){return kind>=BASE&&kind<=RESET||kind==RESTART||kind==TURN_NOTIFICATION||kind==CarplayTrialSettings.KIND||MapSourceSettings.owns(kind);}
+    static boolean enabled(int kind){
+        if(kind==TURN_NOTIFICATION){load();return turnNotificationAvailable;}
+        return kind==CarplayTrialSettings.KIND?CarplayTrialSettings.enabled():!owns(kind)||MapSourceSettings.owns(kind)||kind==STATUS||MapSourceSettings.selected(MapSourceSettings.CLUSTER)==1;
+    }
+    static boolean isBoolean(int kind){return kind==TURN_NOTIFICATION||kind==100||kind==101||kind==108||kind==112||kind==114;}
     static String shortLabel(int kind){
+        if(kind==TURN_NOTIFICATION)return text("maps.turnNotification");
         if(kind==CarplayTrialSettings.KIND)return CarplayTrialSettings.label();
         if(MapSourceSettings.owns(kind))return MapSourceSettings.label(kind);
         if(kind==RESTART)return text("maps.restartMap");
@@ -44,14 +62,18 @@ final class ClusterMapSettings {
         return kind==100||kind==101||kind==109||kind==110?TileText.format("maps.restartAA",label):label;
     }
     static String label(int kind){
-        if(kind==RESTART||kind==CarplayTrialSettings.KIND||MapSourceSettings.owns(kind))return shortLabel(kind);
+        if(kind==TURN_NOTIFICATION||kind==RESTART||kind==CarplayTrialSettings.KIND||MapSourceSettings.owns(kind))return shortLabel(kind);
         if(kind==STATUS)return text("maps.cluster");
         String label=kind==RESET?text("maps.reset"):text("maps."+LABELS[kind-BASE]);
         return TileText.format("maps.clusterLabel",label);
     }
-    static int count(int kind){return kind==CarplayTrialSettings.KIND||MapSourceSettings.owns(kind)?2:kind==STATUS||kind==RESTART?1:kind==RESET?2:MAX[kind-BASE]-MIN[kind-BASE]+1;}
-    static synchronized int selected(int kind){load();return MapSourceSettings.owns(kind)?MapSourceSettings.selected(kind):kind>=STATUS?0:values[kind-BASE]-MIN[kind-BASE];}
-    static synchronized boolean checked(int kind){load();return values[kind-BASE]!=0;}
+    static int count(int kind){return kind==TURN_NOTIFICATION||kind==CarplayTrialSettings.KIND||MapSourceSettings.owns(kind)?2:kind==STATUS||kind==RESTART?1:kind==RESET?2:MAX[kind-BASE]-MIN[kind-BASE]+1;}
+    static synchronized int selected(int kind){
+        load();
+        if(kind==TURN_NOTIFICATION)return turnNotification?1:0;
+        return MapSourceSettings.owns(kind)?MapSourceSettings.selected(kind):kind>=STATUS?0:values[kind-BASE]-MIN[kind-BASE];
+    }
+    static synchronized boolean checked(int kind){return selected(kind)!=0;}
     static String option(int kind,int index){
         if(index<0||index>=count(kind))throw new IllegalArgumentException("Invalid cluster option");
         if(kind==CarplayTrialSettings.KIND)return CarplayTrialSettings.option(index);
@@ -67,6 +89,21 @@ final class ClusterMapSettings {
     static synchronized void reload(){MapSourceSettings.reload();loaded=false;load();revision++;}
     static synchronized void select(int kind,int index){
         load();if(!owns(kind)||!enabled(kind)||kind==STATUS||index<0||index>=count(kind))return;
+        if(kind==TURN_NOTIFICATION){
+            if(turnNotification==(index==1))return;
+            Path marker=turnNotificationFile();
+            try{
+                if(index==1){
+                    Files.createDirectories(marker.toAbsolutePath().getParent());
+                    Files.createFile(marker);
+                }else Files.delete(marker);
+                turnNotification=index==1;
+            }catch(IOException failure){
+                message="maps.status.saveFailed";
+                System.err.println("[TURN NOTIFICATION] "+failure);
+            }
+            revision++;return;
+        }
         if(kind==CarplayTrialSettings.KIND){CarplayTrialSettings.select(index);return;}
         if(kind==RESTART){
             Path parent=desired().toAbsolutePath().getParent(),temp=null;
@@ -90,6 +127,9 @@ final class ClusterMapSettings {
         catch(IllegalArgumentException invalid){message="maps.status.margins";revision++;}
     }
     static synchronized void toggle(int kind){if(isBoolean(kind))select(kind,checked(kind)?0:1);}
+
+    // Presence is the preference: the separate SimpleNav user needs only a path lookup.
+    private static Path turnNotificationFile(){return desired().resolveSibling("turn-notification.enabled");}
     private static boolean phoneChange(){return values[0]!=phoneApplied[0]||values[1]!=phoneApplied[1]||values[9]!=phoneApplied[9]||values[10]!=phoneApplied[10];}
     private static Path desired(){
         String explicit=System.getProperty("moi3.cluster.settings.file","");
@@ -109,6 +149,9 @@ final class ClusterMapSettings {
     }
     private static void load(){
         if(loaded)return;loaded=true;values=DEFAULTS.clone();loadedFile=null;message="maps.status.live";
+        turnNotificationAvailable=!Boolean.getBoolean("moi3.oncar")||
+            Files.isRegularFile(Paths.get("/run/hmiplus-turn-notification/ready"),LinkOption.NOFOLLOW_LINKS);
+        turnNotification=Files.isRegularFile(turnNotificationFile(),LinkOption.NOFOLLOW_LINKS);
         Path path=desired();phoneApplied=DEFAULTS.clone();
         try{
             Path active=source(),applied=path.resolveSibling(path.getFileName()+".applied");
