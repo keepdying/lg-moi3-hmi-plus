@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">How HMI+ injects the secondary display receiver</title>
+  <desc id="desc">The supervisor runs activate.py. It checks the running factory process and firmware, loads carplay-receiver.so via ptrace and dlopen, then redirects three display calls in memory. The factory renderer continues to handle the primary display.</desc>
+  <style>
+    svg { --fg:#172434; --muted:#47586b; --border:#c9d3de; --surface:#f6f8fa; --c1:#526579; --c2:#7435b5; --c3:#075fbd; font:17px Arial,sans-serif }
+    @media (prefers-color-scheme:dark) {
+      svg { --fg:#edf3fa; --muted:#b1c0d0; --border:#394958; --surface:#161e28; --c1:#b4c5d7; --c2:#ccabff; --c3:#72baff }
+    }
+    text { fill:var(--fg) }
+    .card { fill:var(--surface); stroke:var(--border); stroke-width:1.4 }
+    .title { font-weight:bold; font-size:19px }
+    .small { fill:var(--muted); font-size:16px }
+    .code { font:bold 15.5px 'SFMono-Regular',Consolas,'Liberation Mono',monospace }
+    .step { fill:var(--c3); font-size:19px; font-weight:bold }
+    .arrow { fill:none; stroke:var(--c1); stroke-width:2.3; stroke-linecap:round; stroke-linejoin:round }
+    .receiver { fill:var(--c2) }
+  </style>
+  <g text-anchor="middle">
+    <rect class="card" x="8" y="6" width="282" height="98" rx="12"/>
+    <text class="step" x="149" y="34">1 · Verify</text>
+    <text x="149" y="61">Check process identity,</text>
+    <text x="149" y="84">file hashes and bindings</text>
+    <path class="arrow" d="M301 55h25m-7-7 7 7-7 7"/>
+    <rect class="card" x="339" y="6" width="282" height="98" rx="12"/>
+    <text class="step" x="480" y="34">2 · Load</text>
+    <text x="480" y="61">Attach with ptrace and call</text>
+    <text x="480" y="84">dlopen in the factory process</text>
+    <path class="arrow" d="M632 55h25m-7-7 7 7-7 7"/>
+    <rect class="card" x="670" y="6" width="282" height="98" rx="12"/>
+    <text class="step" x="811" y="34">3 · Redirect</text>
+    <text x="811" y="61">Update three ELF jump slots</text>
+    <text x="811" y="84">and verify each write</text>
+    <path class="arrow" d="M811 105v26m-7-7 7 7 7-7"/>
+  </g>
+  <rect class="card" x="8" y="139" width="944" height="253" rx="15"/>
+  <text class="title" x="30" y="174">Factory process</text>
+  <text class="code" x="192" y="174">carplay.service</text>
+  <text class="small" x="930" y="174" text-anchor="end">Primary display stays on the factory renderer</text>
+  <rect x="26" y="193" width="908" height="181" rx="11" fill="var(--c2)" fill-opacity=".06" stroke="var(--c2)" stroke-width="1.5"/>
+  <text class="title receiver" x="48" y="225">HMI+ Secondary Display Receiver</text>
+  <text class="code receiver" x="911" y="225" text-anchor="end">carplay-receiver.so</text>
+  <path d="M48 242H912" stroke="var(--c2)" stroke-opacity=".35"/>
+  <g class="code">
+    <text x="48" y="272">AirPlayInfoArrayAddScreenDisplay</text>
+    <text x="48" y="310">AirPlayCopyServerInfo</text>
+    <text x="48" y="348">AirPlayReceiverSessionSetup</text>
+  </g>
+  <path class="arrow" d="M406 266h24m-6-6 6 6-6 6M406 304h24m-6-6 6 6-6 6M406 342h24m-6-6 6 6-6 6"/>
+  <text x="455" y="272">Add the cluster after the primary display</text>
+  <text x="455" y="310">Include cluster details in the reply to the iPhone</text>
+  <text x="455" y="348">Handle the secondary video stream (type 111)</text>
+</svg>

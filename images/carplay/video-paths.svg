@@ -16,6 +16,8 @@
     .service { fill:currentColor; font: bold 14.5px 'SFMono-Regular',Consolas,'Liberation Mono',monospace }
     .detail { fill:var(--muted); font-size:17px }
     .kicker { fill:currentColor; font-size:14px; font-weight:bold; letter-spacing:1.3px }
+    .injected { color:#7435b5 }
+    @media (prefers-color-scheme:dark) { .injected { color:#ccabff } }
     .rule { stroke:var(--border); stroke-width:1.3 }
   </style>
   <defs>
@@ -58,8 +60,11 @@
     <text class="heading" x="16" y="45">Apple CarPlay</text>
     <text class="label" y="98">iPhone</text>
     <text class="detail" y="122">Encodes the cluster map</text>
-    <text class="service" y="184">carplay.service</text>
-    <text class="label" y="210">Secondary display receiver</text>
+    <g class="injected">
+      <rect class="tint" x="-143" y="163" width="286" height="59" rx="9" stroke="currentColor" stroke-width="1.5"/>
+      <text class="service" y="184">Injected in carplay.service</text>
+      <text class="label" style="font-size:17px" y="209">HMI+ Secondary Display Receiver</text>
+    </g>
   </g>
   <g class="native">
     <rect class="card" x="8" y="268" width="622" height="126" rx="15"/>

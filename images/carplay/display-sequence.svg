@@ -17,6 +17,8 @@
     .arrow { stroke:currentColor; fill:none; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round }
     .dot { fill:currentColor }
     .emphasis { fill:currentColor; font-weight:bold }
+    .injected { color:#7435b5 }
+    @media (prefers-color-scheme:dark) { .injected { color:#ccabff } }
   </style>
   <defs>
     <g id="step">
@@ -46,8 +48,8 @@
     <text class="heading" x="90" y="37">iPhone</text>
     <text class="detail" x="90" y="60">Navigation app</text>
     <rect class="card" x="184" y="6" width="263" height="73" rx="12"/>
-    <text class="heading" x="315" y="37">CarPlay receiver</text>
-    <text class="service" x="315" y="60">carplay.service</text>
+    <text class="heading" x="315" y="37">Factory CarPlay host</text>
+    <text class="service" x="315" y="60" style="fill:var(--muted)">carplay.service</text>
     <rect class="card" x="459" y="6" width="317" height="73" rx="12"/>
     <text class="heading" x="618" y="37">HMI+ cluster service</text>
     <text class="service" x="618" y="60">hmiplus-carplay-cluster.service</text>
@@ -74,10 +76,15 @@
     <text class="phase" x="28" y="302">02  /  CLUSTER VIDEO</text>
     <text x="210" y="341">H.264 map · type 111</text>
     <use href="#phone-to-receiver" y="354"/>
-    <text x="475" y="380">Compressed access units</text>
-    <use href="#receiver-to-sender" y="393"/>
-    <rect class="card" x="404" y="410" width="432" height="40" rx="10"/>
-    <text class="emphasis" x="620" y="436">Detach native map and bind its UDP port</text>
+    <g class="injected">
+      <rect x="335" y="325" width="280" height="54" rx="9" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/>
+      <text class="emphasis" x="475" y="347" style="font-size:16px">HMI+ Secondary Display Receiver</text>
+      <text class="detail" x="475" y="368">Injected into carplay.service</text>
+    </g>
+    <use href="#receiver-to-sender" y="389"/>
+    <text x="475" y="408">Compressed access units</text>
+    <rect class="card" x="404" y="419" width="432" height="40" rx="10"/>
+    <text class="emphasis" x="620" y="445">Detach native map and bind its UDP port</text>
     <text x="745" y="478">RTP / MPEG-TS multicast</text>
     <use href="#sender-to-cluster" y="491"/>
   </g>
