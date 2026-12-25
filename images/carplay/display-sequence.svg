@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 704" width="960" height="704" role="img" aria-labelledby="title desc">
+  <title id="title">CarPlay display negotiation, video delivery and steering wheel zoom</title>
+  <desc id="desc">The receiver advertises two displays. The primary stream keeps its factory renderer. After cluster video arrives, the cluster service takes over the native UDP port and forwards the compressed map. Wheel input travels back to the phone, which renders the next map update.</desc>
+  <style>
+    svg { --fg:#172434; --muted:#47586b; --border:#c9d3de; --surface:#f6f8fa; --c1:#526579; --c2:#107541; --c3:#075fbd; color:var(--fg); font:17px Arial, sans-serif }
+    @media (prefers-color-scheme:dark) {
+      svg { --fg:#edf3fa; --muted:#b1c0d0; --border:#394958; --surface:#161e28; --c1:#b4c5d7; --c2:#60d99a; --c3:#72baff }
+    }
+    text { text-anchor:middle; fill:var(--fg) }
+    .card { fill:var(--surface); stroke:var(--border); stroke-width:1.4 }
+    .heading { font-size:19px; font-weight:bold }
+    .service { fill:var(--c3); font: bold 14.5px 'SFMono-Regular',Consolas,'Liberation Mono',monospace }
+    .detail { fill:var(--muted); font-size:16px }
+    .phase { fill:currentColor; font:bold 15px Arial,sans-serif; letter-spacing:1.4px; text-anchor:start }
+    .lane { stroke:var(--border); stroke-width:1.7; stroke-dasharray:5 5 }
+    .session { color:var(--c1) } .video { color:var(--c3) } .zoom { color:var(--c2) }
+    .arrow { stroke:currentColor; fill:none; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round }
+    .dot { fill:currentColor }
+    .emphasis { fill:currentColor; font-weight:bold }
+  </style>
+  <defs>
+    <g id="step">
+      <rect x="8" width="944" height="36" rx="7" fill="var(--surface)"/>
+      <rect x="8" width="944" height="36" rx="7" fill="currentColor" fill-opacity=".07"/>
+      <rect x="8" width="5" height="36" rx="2.5" fill="currentColor"/>
+    </g>
+    <g id="phone-to-receiver">
+      <circle class="dot" cx="90" r="4"/>
+      <path class="arrow" d="M90 0H328m-8-7 8 7-8 7"/>
+    </g>
+    <g id="receiver-to-phone">
+      <circle class="dot" cx="331" r="4"/>
+      <path class="arrow" d="M331 0H93m8-7-8 7 8 7"/>
+    </g>
+    <g id="receiver-to-sender">
+      <circle class="dot" cx="331" r="4"/>
+      <path class="arrow" d="M331 0H617m-8-7 8 7-8 7"/>
+    </g>
+    <g id="sender-to-cluster">
+      <circle class="dot" cx="620" r="4"/>
+      <path class="arrow" d="M620 0H867m-8-7 8 7-8 7"/>
+    </g>
+  </defs>
+  <g>
+    <rect class="card" x="8" y="6" width="164" height="73" rx="12"/>
+    <text class="heading" x="90" y="37">iPhone</text>
+    <text class="detail" x="90" y="60">Navigation app</text>
+    <rect class="card" x="184" y="6" width="263" height="73" rx="12"/>
+    <text class="heading" x="315" y="37">CarPlay receiver</text>
+    <text class="service" x="315" y="60">carplay.service</text>
+    <rect class="card" x="459" y="6" width="317" height="73" rx="12"/>
+    <text class="heading" x="618" y="37">HMI+ cluster service</text>
+    <text class="service" x="618" y="60">hmiplus-carplay-cluster.service</text>
+    <rect class="card" x="788" y="6" width="164" height="73" rx="12"/>
+    <text class="heading" x="870" y="37">Digital cockpit</text>
+    <text class="detail" x="870" y="60">Map display</text>
+  </g>
+  <path class="lane" d="M90 79V690M331 79V690M620 79V690M870 79V690"/>
+  <g class="session">
+    <use href="#step" y="94"/>
+    <text class="phase" x="28" y="118">01  /  DISPLAY NEGOTIATION</text>
+    <text x="210" y="155">Advertise both displays</text>
+    <use href="#receiver-to-phone" y="168"/>
+    <text x="210" y="198">Set up video streams</text>
+    <use href="#phone-to-receiver" y="211"/>
+    <text x="210" y="241">Primary display video</text>
+    <use href="#phone-to-receiver" y="254"/>
+    <rect class="card" x="363" y="165" width="232" height="78" rx="10"/>
+    <text class="emphasis" x="479" y="195">Main display</text>
+    <text class="detail" x="479" y="220">Factory renderer unchanged</text>
+  </g>
+  <g class="video">
+    <use href="#step" y="278"/>
+    <text class="phase" x="28" y="302">02  /  CLUSTER VIDEO</text>
+    <text x="210" y="341">H.264 map · type 111</text>
+    <use href="#phone-to-receiver" y="354"/>
+    <text x="475" y="380">Compressed access units</text>
+    <use href="#receiver-to-sender" y="393"/>
+    <rect class="card" x="404" y="410" width="432" height="40" rx="10"/>
+    <text class="emphasis" x="620" y="436">Detach native map and bind its UDP port</text>
+    <text x="745" y="478">RTP / MPEG-TS multicast</text>
+    <use href="#sender-to-cluster" y="491"/>
+  </g>
+  <g class="zoom">
+    <use href="#step" y="513"/>
+    <text class="phase" x="28" y="537">03  /  STEERING WHEEL ZOOM</text>
+    <text x="475" y="574">Forward wheel step</text>
+    <circle class="dot" cx="620" cy="587" r="4"/>
+    <path class="arrow" d="M620 587H334m8-7-8 7 8 7"/>
+    <text x="210" y="613">changeMapZoomLevel</text>
+    <use href="#receiver-to-phone" y="626"/>
+  </g>
+  <g class="video">
+    <text x="210" y="658">Updated map</text>
+    <text x="475" y="658">Compressed access units</text>
+    <text x="745" y="658">Updated video</text>
+    <use href="#phone-to-receiver" y="671"/>
+    <use href="#receiver-to-sender" y="671"/>
+    <use href="#sender-to-cluster" y="671"/>
+  </g>
+</svg>

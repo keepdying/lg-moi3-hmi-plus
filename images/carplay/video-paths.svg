@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 548" width="960" height="548" role="img" aria-labelledby="title desc">
+  <title id="title">Three ways to deliver a map to the digital cockpit</title>
+  <desc id="desc">Native navigation and Android Auto send surfaces to the factory H.264 encoder. CarPlay uses the video encoded by the iPhone and skips local decoding, GPU rendering and re-encoding. The selected source sends RTP over IPv6 multicast.</desc>
+  <style>
+    svg { --fg:#172434; --muted:#47586b; --border:#c9d3de; --surface:#f6f8fa; --c1:#526579; --c2:#107541; --c3:#075fbd; --transport:#eef3f8; color:var(--fg); font:17px Arial, sans-serif }
+    @media (prefers-color-scheme:dark) {
+      svg { --fg:#edf3fa; --muted:#b1c0d0; --border:#394958; --surface:#161e28; --c1:#b4c5d7; --c2:#60d99a; --c3:#72baff; --transport:#1d2937 }
+    }
+    text { text-anchor:middle; fill:var(--fg) }
+    .native { color:var(--c1) } .aa { color:var(--c2) } .cp { color:var(--c3) }
+    .card { fill:var(--surface); stroke:var(--border); stroke-width:1.4 }
+    .tint { fill:currentColor; fill-opacity:.075 }
+    .icon,.flow { fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round }
+    .heading { font-size:22px; font-weight:bold; fill:currentColor }
+    .label { font-size:19px; font-weight:bold }
+    .service { fill:currentColor; font: bold 14.5px 'SFMono-Regular',Consolas,'Liberation Mono',monospace }
+    .detail { fill:var(--muted); font-size:17px }
+    .kicker { fill:currentColor; font-size:14px; font-weight:bold; letter-spacing:1.3px }
+    .rule { stroke:var(--border); stroke-width:1.3 }
+  </style>
+  <defs>
+    <g id="source">
+      <rect class="card" x="-150" y="6" width="300" height="222" rx="15"/>
+      <path class="tint" d="M-150 67V21Q-150 6-135 6H135Q150 6 150 21V67Z"/>
+      <path class="rule" d="M-150 67H150"/>
+      <path class="flow" d="M0 137v20m-6-6 6 6 6-6M0 228v33m-6-6 6 6 6-6"/>
+    </g>
+    <g id="cluster" class="icon">
+      <rect x="-22" y="-14" width="44" height="28" rx="7"/>
+      <path d="M-16 4a8 8 0 1 1 16 0M0 4a8 8 0 1 1 16 0M-8 4l4-5M8 4l-3-5"/>
+    </g>
+  </defs>
+  <g transform="translate(158 0)" class="native">
+    <use href="#source"/>
+    <path class="icon" d="M-115 27l12 5 12-5v20l-12 5-12-5zM-103 32v20"/>
+    <text class="heading" x="18" y="45">Native navigation</text>
+    <text class="label" y="98">Factory map renderer</text>
+    <text class="detail" y="122">On the head unit</text>
+    <text class="label" y="186">Navigation surface</text>
+    <text class="detail" y="210">Native map frames</text>
+  </g>
+  <g transform="translate(480 0)" class="aa">
+    <use href="#source"/>
+    <g class="icon" transform="translate(-92 38)">
+      <rect x="-8" y="-13" width="16" height="26" rx="3"/><path d="M-2 9h4"/>
+    </g>
+    <text class="heading" x="16" y="45">Android Auto</text>
+    <text class="service" y="96">androidauto.service</text>
+    <text class="label" y="122">H.264 decoder</text>
+    <text class="label" y="186">GPU rendering</text>
+    <text class="detail" y="210">Wayland surface</text>
+  </g>
+  <g transform="translate(802 0)" class="cp">
+    <use href="#source"/>
+    <g class="icon" transform="translate(-96 38)">
+      <rect x="-8" y="-13" width="16" height="26" rx="4"/><path d="M-2-9h4M-2 9h4"/>
+    </g>
+    <text class="heading" x="16" y="45">Apple CarPlay</text>
+    <text class="label" y="98">iPhone</text>
+    <text class="detail" y="122">Encodes the cluster map</text>
+    <text class="service" y="184">carplay.service</text>
+    <text class="label" y="210">Secondary display receiver</text>
+  </g>
+  <g class="native">
+    <rect class="card" x="8" y="268" width="622" height="126" rx="15"/>
+    <text class="service" x="319" y="297">multi-screen-server</text>
+    <text class="heading" x="319" y="335">Factory H.264 encoder</text>
+    <text class="detail" x="319" y="367">Encodes the selected display surface</text>
+    <path class="flow" d="M319 394v32m-6-6 6 6 6-6"/>
+  </g>
+  <g class="cp">
+    <rect class="card" x="652" y="268" width="300" height="126" rx="15"/>
+    <rect class="tint" x="652" y="268" width="300" height="126" rx="15" stroke="currentColor" stroke-width="1.8"/>
+    <text class="service" x="802" y="297">hmiplus-carplay-cluster.service</text>
+    <text class="label" x="802" y="328">H.264 access unit framing</text>
+    <text x="802" y="351">MPEG-TS mux · RTP pacing</text>
+    <text class="kicker" x="802" y="378">NO RE-ENCODING</text>
+    <path class="flow" d="M802 394v32m-6-6 6 6 6-6"/>
+  </g>
+  <g class="native">
+    <rect x="8" y="433" width="944" height="106" rx="15" fill="var(--transport)" stroke="var(--border)" stroke-width="1.4"/>
+    <text class="label" x="260" y="479">RTP / MPEG-TS</text>
+    <text class="detail" x="260" y="506">IPv6 multicast · one active source</text>
+    <path class="flow" d="M462 486h82m-8-8 8 8-8 8"/>
+    <use href="#cluster" x="633" y="486"/>
+    <text class="label" x="762" y="493">Digital cockpit</text>
+  </g>
+</svg>
